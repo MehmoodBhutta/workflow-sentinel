@@ -1,8 +1,8 @@
 <div align="center">
 
-![Workflow Sentinel — your n8n workflows fail quietly. Sentinel doesn't.](docs/assets/sentinel-banner.svg)
+![Workflow Sentinel  your n8n workflows fail quietly. Sentinel doesn't.](docs/assets/sentinel-banner.svg)
 
-A drop-in monitoring & alerting kit for self-hosted n8n —
+A drop-in monitoring & alerting kit for self-hosted n8n 
 three importable workflows that catch failures, dedupe alerts, and report daily health to Slack.
 
 [![n8n](https://img.shields.io/badge/built%20for-n8n-EA4B71?logo=n8n&logoColor=white)](https://n8n.io)
@@ -18,13 +18,13 @@ three importable workflows that catch failures, dedupe alerts, and report daily 
 
 ## 😴 The 3 A.M. Problem
 
-You self-host n8n. It's brilliant — until a workflow dies at 3 a.m. and nobody finds out until a client asks why their report never arrived.
+You self-host n8n. It's brilliant  until a workflow dies at 3 a.m. and nobody finds out until a client asks why their report never arrived.
 
 Out of the box, n8n gives you an executions list you have to *remember to look at*. That's not monitoring. That's hoping.
 
-**Workflow Sentinel flips the model:** failures come to you, in Slack, within seconds — with the workflow name, the exact node that failed, the error message, and a one-click link to the execution. Plus a daily digest so silent degradation (a workflow at 80% success rate) never sneaks past you.
+**Workflow Sentinel flips the model:** failures come to you, in Slack, within seconds  with the workflow name, the exact node that failed, the error message, and a one-click link to the execution. Plus a daily digest so silent degradation (a workflow at 80% success rate) never sneaks past you.
 
-> This kit is extracted from a real production setup: **10+ workflows on self-hosted AWS, 12 months, zero unplanned downtime, ~60% fewer production incidents** after standardizing exactly this pattern. It's not a demo — it's the seatbelt I actually wear.
+> This kit is extracted from a real production setup: **10+ workflows on self-hosted AWS, 12 months, zero unplanned downtime, ~60% fewer production incidents** after standardizing exactly this pattern. It's not a demo  it's the seatbelt I actually wear.
 
 ---
 
@@ -33,16 +33,16 @@ Out of the box, n8n gives you an executions list you have to *remember to look a
 | # | Workflow | Trigger | What it does |
 |---|----------|---------|--------------|
 | 01 | **Error Sentinel** | n8n Error Trigger | Instant Slack alert the moment *any* workflow fails: workflow name, failed node, truncated error, deep-link button to the execution. |
-| 02 | **Execution Watchdog** | Every 5 minutes | Polls the n8n API for `status=error` executions and catches what the Error Trigger *can't* see (workflows with no error workflow set, edge cases). Dedupes via workflow static data — every failure alerts **exactly once**. |
-| 03 | **Daily Digest** | Every morning, 9:00 | One Slack message: 24-hour success rate, total runs, failures — per workflow, worst offenders first, 🟢🟡🔴 at a glance. |
+| 02 | **Execution Watchdog** | Every 5 minutes | Polls the n8n API for `status=error` executions and catches what the Error Trigger *can't* see (workflows with no error workflow set, edge cases). Dedupes via workflow static data  every failure alerts **exactly once**. |
+| 03 | **Daily Digest** | Every morning, 9:00 | One Slack message: 24-hour success rate, total runs, failures  per workflow, worst offenders first, 🟢🟡🔴 at a glance. |
 
 <div align="center">
 
-![Three layers, three time horizons: Error Sentinel (seconds), Execution Watchdog (minutes), Daily Digest (days) — all reporting to Slack](docs/assets/sentinel-pipeline.svg)
+![Three layers, three time horizons: Error Sentinel (seconds), Execution Watchdog (minutes), Daily Digest (days)  all reporting to Slack](docs/assets/sentinel-pipeline.svg)
 
 </div>
 
-Three layers, three time horizons: **seconds** (alert), **minutes** (safety net), **days** (trends). Most outages hide in one of the gaps between those — Sentinel covers all three.
+Three layers, three time horizons: **seconds** (alert), **minutes** (safety net), **days** (trends). Most outages hide in one of the gaps between those  Sentinel covers all three.
 
 ---
 
@@ -60,11 +60,11 @@ SENTINEL_SLACK_WEBHOOK=https://hooks.slack.com/services/T000/B000/xxxx
 
 > Using `$env` in Code/HTTP nodes requires `N8N_BLOCK_ENV_ACCESS_IN_NODE=false` (the default on self-hosted).
 
-**2 · Import the three workflows** — in n8n: *Workflows → Import from File* → pick each JSON in [`/workflows`](workflows/). Activate all three.
+**2 · Import the three workflows**  in n8n: *Workflows → Import from File* → pick each JSON in [`/workflows`](workflows/). Activate all three.
 
-**3 · Wire the Error Sentinel into your existing workflows** — open each production workflow → *Settings → Error Workflow* → select **Sentinel · 01 · Error Sentinel**. (One minute per workflow, and the single highest-leverage minute you'll spend on reliability.)
+**3 · Wire the Error Sentinel into your existing workflows**  open each production workflow → *Settings → Error Workflow* → select **Sentinel · 01 · Error Sentinel**. (One minute per workflow, and the single highest-leverage minute you'll spend on reliability.)
 
-**4 · Break something on purpose.** 🔨 Add a node that throws, run it, and watch the alert land in Slack. If you don't test your alerting, you don't have alerting — you have decoration.
+**4 · Break something on purpose.** 🔨 Add a node that throws, run it, and watch the alert land in Slack. If you don't test your alerting, you don't have alerting  you have decoration.
 
 ---
 
@@ -78,16 +78,16 @@ SENTINEL_SLACK_WEBHOOK=https://hooks.slack.com/services/T000/B000/xxxx
 
 Knobs worth turning (edit in the workflow itself):
 
-- **Watchdog frequency** — default 5 min; drop to 1 min for latency-sensitive ops.
-- **Digest hour** — default 09:00 server time.
-- **Dedupe memory** — Watchdog remembers the last 500 alerted execution IDs in workflow static data; raise it if you run very high volume.
-- **Digest health thresholds** — 🟢 zero failures · 🟡 ≥ 90% success · 🔴 below that.
+- **Watchdog frequency**  default 5 min; drop to 1 min for latency-sensitive ops.
+- **Digest hour**  default 09:00 server time.
+- **Dedupe memory**  Watchdog remembers the last 500 alerted execution IDs in workflow static data; raise it if you run very high volume.
+- **Digest health thresholds**  🟢 zero failures · 🟡 ≥ 90% success · 🔴 below that.
 
 ---
 
 ## 🧠 Design Decisions (the why, not just the what)
 
-**Why both an Error Trigger *and* an API watchdog?** The Error Trigger is fast but opt-in — it only fires for workflows that have an error workflow configured. The Watchdog is the safety net that assumes humans forget. Defense in depth, the same way you'd pair app-level logging with infrastructure monitoring.
+**Why both an Error Trigger *and* an API watchdog?** The Error Trigger is fast but opt-in  it only fires for workflows that have an error workflow configured. The Watchdog is the safety net that assumes humans forget. Defense in depth, the same way you'd pair app-level logging with infrastructure monitoring.
 
 **Why a raw Slack webhook instead of the Slack node?** Zero credential setup, works on a fresh instance in one paste, and trivially swappable for Discord/Teams/anything that accepts JSON.
 
@@ -123,23 +123,23 @@ Tools that hide their limits get uninstalled. These are the limits.
 Workflows 01 and 03 yes; the Watchdog needs API access to your own instance, which is a self-hosted superpower. This kit is built for self-hosters.
 
 **Will the Watchdog double-alert failures the Error Sentinel already caught?**
-Possibly once, by design — it's a safety net, and a duplicate beats a miss. If it bothers you, tag handled executions or extend the dedupe logic (PRs welcome).
+Possibly once, by design  it's a safety net, and a duplicate beats a miss. If it bothers you, tag handled executions or extend the dedupe logic (PRs welcome).
 
 **Is the API key safe in an env var?**
-It never leaves your instance — the workflows read it at runtime via `$env`. Never hard-code it in a node, and never commit workflow exports containing secrets.
+It never leaves your instance  the workflows read it at runtime via `$env`. Never hard-code it in a node, and never commit workflow exports containing secrets.
 
 ---
 
 ## 🤝 Contributing
 
-Issues and PRs welcome — especially payload variants for other chat platforms and smarter digest math. Keep the kit dependency-free: if a contribution requires installing community nodes or external services, it probably belongs in the roadmap's "history" track instead.
+Issues and PRs welcome  especially payload variants for other chat platforms and smarter digest math. Keep the kit dependency-free: if a contribution requires installing community nodes or external services, it probably belongs in the roadmap's "history" track instead.
 
 ---
 
 ## 👋 About
 
-Built by **[Mehmood Jamal Bhutta](https://github.com/MehmoodBhutta)** — automation developer running self-hosted n8n in production on AWS (10+ workflows, 12 months, zero unplanned downtime). This repo is the monitoring layer that made that number possible.
+Built by **[Mehmood Jamal Bhutta](https://github.com/MehmoodBhutta)**  automation developer running self-hosted n8n in production on AWS (10+ workflows, 12 months, zero unplanned downtime). This repo is the monitoring layer that made that number possible.
 
 📫 [LinkedIn](https://linkedin.com/in/mehmood-jb) · mehmoodjbhutta@gmail.com
 
-**MIT licensed** — take it, ship it, sleep at night.
+**MIT licensed**  take it, ship it, sleep at night.
