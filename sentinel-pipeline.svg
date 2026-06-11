@@ -1,0 +1,85 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 240" width="900" height="240" role="img" aria-label="Three sentinel layers: Error Sentinel reacts in seconds, Execution Watchdog in minutes, Daily Digest in days — all reporting to Slack">
+  <style>
+    .bg { fill: #0B1220; }
+    .mono { font-family: 'SF Mono', 'Cascadia Code', Consolas, 'Courier New', monospace; }
+    .sans { font-family: -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif; }
+    .muted { fill: #8B96AC; }
+    .text { fill: #E9EEF8; }
+    .panel { fill: #121C30; stroke: #1E2A44; stroke-width: 1.5; }
+    .wire { stroke: #1E2A44; stroke-width: 2; fill: none; }
+
+    .pulse1 { animation: travel 4s linear infinite; }
+    .pulse2 { animation: travel 4s linear infinite; animation-delay: 1.3s; }
+    .pulse3 { animation: travel 4s linear infinite; animation-delay: 2.6s; }
+    @keyframes travel {
+      0%   { transform: translateX(0); opacity: 0; }
+      8%   { opacity: 1; }
+      88%  { opacity: 1; }
+      100% { transform: translateX(330px); opacity: 0; }
+    }
+
+    .slackpulse {
+      transform-origin: 800px 120px;
+      animation: beat 4s ease-out infinite;
+    }
+    @keyframes beat {
+      0%, 86% { transform: scale(1); }
+      92%     { transform: scale(1.12); }
+      100%    { transform: scale(1); }
+    }
+
+    .blink { animation: blink 4s ease infinite; }
+    @keyframes blink {
+      0%, 84%, 100% { opacity: .35; }
+      90% { opacity: 1; }
+    }
+  </style>
+
+  <rect class="bg" x="0" y="0" width="900" height="240" rx="14"/>
+  <rect x="0.75" y="0.75" width="898.5" height="238.5" rx="13.25" fill="none" stroke="#1E2A44" stroke-width="1.5"/>
+
+  <!-- left: the three sentinels -->
+  <g>
+    <rect class="panel" x="34" y="34" width="330" height="48" rx="9"/>
+    <circle cx="58" cy="58" r="4" fill="#FF5C66"/>
+    <text class="sans text" x="74" y="55" font-size="14" font-weight="700">01 · Error Sentinel</text>
+    <text class="mono muted" x="74" y="71" font-size="9.5" letter-spacing="1">REACTS IN SECONDS · ERROR TRIGGER</text>
+
+    <rect class="panel" x="34" y="96" width="330" height="48" rx="9"/>
+    <circle cx="58" cy="120" r="4" fill="#FFB454"/>
+    <text class="sans text" x="74" y="117" font-size="14" font-weight="700">02 · Execution Watchdog</text>
+    <text class="mono muted" x="74" y="133" font-size="9.5" letter-spacing="1">REACTS IN MINUTES · API POLL + DEDUPE</text>
+
+    <rect class="panel" x="34" y="158" width="330" height="48" rx="9"/>
+    <circle cx="58" cy="182" r="4" fill="#2BD576"/>
+    <text class="sans text" x="74" y="179" font-size="14" font-weight="700">03 · Daily Digest</text>
+    <text class="mono muted" x="74" y="195" font-size="9.5" letter-spacing="1">REACTS IN DAYS · SUCCESS-RATE REPORT</text>
+  </g>
+
+  <!-- wires converging to Slack -->
+  <path class="wire" d="M 364 58  C 480 58,  560 100, 700 116"/>
+  <path class="wire" d="M 364 120 C 480 120, 560 120, 700 120"/>
+  <path class="wire" d="M 364 182 C 480 182, 560 140, 700 124"/>
+
+  <!-- traveling pulses (animateMotion along the wires) -->
+  <circle r="4" fill="#FF5C66">
+    <animateMotion dur="4s" repeatCount="indefinite" path="M 364 58 C 480 58, 560 100, 700 116"/>
+  </circle>
+  <circle r="4" fill="#FFB454">
+    <animateMotion dur="4s" begin="1.3s" repeatCount="indefinite" path="M 364 120 C 480 120, 560 120, 700 120"/>
+  </circle>
+  <circle r="4" fill="#2BD576">
+    <animateMotion dur="4s" begin="2.6s" repeatCount="indefinite" path="M 364 182 C 480 182, 560 140, 700 124"/>
+  </circle>
+
+  <!-- right: Slack -->
+  <g class="slackpulse">
+    <rect class="panel" x="700" y="88" width="166" height="64" rx="10"/>
+    <text class="sans text" x="783" y="116" font-size="15" font-weight="800" text-anchor="middle">#alerts</text>
+    <text class="mono" x="783" y="136" font-size="9.5" letter-spacing="1" text-anchor="middle" fill="#2BD576">SLACK · WEBHOOK</text>
+  </g>
+  <circle class="blink" cx="852" cy="100" r="3.5" fill="#FF5C66"/>
+
+  <!-- caption -->
+  <text class="mono muted" x="450" y="228" font-size="10" letter-spacing="2" text-anchor="middle">THREE LAYERS · THREE TIME HORIZONS · ONE CHANNEL</text>
+</svg>

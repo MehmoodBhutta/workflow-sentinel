@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Workflow Sentinel — monitoring & alerting for self-hosted n8n</title>
+<meta name="description" content="A drop-in monitoring kit for self-hosted n8n: instant Slack alerts on failure, a 5-minute API watchdog, and a daily health digest. Three importable workflows, five-minute setup.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#0B1220;
+    --panel:#121C30;
+    --panel-2:#0F1828;
+    --line:#1E2A44;
+    --text:#E9EEF8;
+    --muted:#8B96AC;
+    --ok:#2BD576;
+    --warn:#FFB454;
+    --fail:#FF5C66;
+    --display:'Archivo',sans-serif;
+    --mono:'JetBrains Mono',monospace;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    background:var(--ink);
+    color:var(--text);
+    font-family:var(--display);
+    font-variation-settings:'wdth' 100;
+    line-height:1.6;
+    -webkit-font-smoothing:antialiased;
+  }
+  a{color:inherit}
+  :focus-visible{outline:2px solid var(--ok);outline-offset:3px;border-radius:4px}
+  .wrap{max-width:1060px;margin:0 auto;padding:0 24px}
+
+  /* ── status bar ─────────────────────────────── */
+  .statusbar{
+    border-bottom:1px solid var(--line);
+    font-family:var(--mono);font-size:12px;letter-spacing:.08em;
+    color:var(--muted);
+  }
+  .statusbar .wrap{display:flex;justify-content:space-between;align-items:center;height:46px}
+  .statusbar .left{display:flex;align-items:center;gap:10px}
+  .dot{width:8px;height:8px;border-radius:50%;background:var(--ok);box-shadow:0 0 10px var(--ok)}
+  .statusbar a{text-decoration:none;color:var(--muted)}
+  .statusbar a:hover{color:var(--text)}
+
+  /* ── hero ───────────────────────────────────── */
+  .hero{padding:84px 0 56px;border-bottom:1px solid var(--line);position:relative;overflow:hidden}
+  .eyebrow{
+    font-family:var(--mono);font-size:12px;letter-spacing:.18em;text-transform:uppercase;
+    color:var(--ok);margin-bottom:22px;
+  }
+  h1{
+    font-weight:880;font-variation-settings:'wdth' 118;
+    font-size:clamp(38px,6.4vw,72px);line-height:1.02;letter-spacing:-.015em;
+    max-width:15ch;
+  }
+  h1 .quiet{color:var(--muted)}
+  h1 .loud{color:var(--fail)}
+  .sub{color:var(--muted);font-size:18px;max-width:54ch;margin:24px 0 32px}
+  .sub strong{color:var(--text);font-weight:600}
+  .ctas{display:flex;gap:14px;flex-wrap:wrap}
+  .btn{
+    display:inline-flex;align-items:center;gap:8px;
+    font-family:var(--mono);font-size:14px;font-weight:600;
+    padding:13px 22px;border-radius:8px;text-decoration:none;
+    border:1px solid var(--line);transition:transform .15s ease,background .15s ease,border-color .15s ease;
+  }
+  .btn:hover{transform:translateY(-2px)}
+  .btn-primary{background:var(--ok);color:#06210F;border-color:var(--ok)}
+  .btn-primary:hover{background:#3BE98A}
+  .btn-ghost{color:var(--text);background:transparent}
+  .btn-ghost:hover{border-color:var(--muted)}
+
+  /* ── signature: uptime strip + alert card ──── */
+  .monitor{margin-top:64px}
+  .monitor-label{
+    display:flex;justify-content:space-between;align-items:baseline;
+    font-family:var(--mono);font-size:12px;letter-spacing:.1em;color:var(--muted);
+    margin-bottom:12px;
+  }
+  .monitor-label .pct{color:var(--ok)}
+  .ticks{display:flex;gap:3px;align-items:flex-end}
+  .tick{
+    flex:1;height:34px;border-radius:2px;background:var(--ok);opacity:0;
+    animation:tickin .35s ease forwards;
+  }
+  .tick.fail{background:var(--fail);height:34px;position:relative}
+  .tick.fail::after{
+    content:'';position:absolute;inset:-4px;border-radius:4px;
+    border:1px solid var(--fail);opacity:0;
+    animation:pulse 1.8s ease-out 1.4s infinite;
+  }
+  @keyframes tickin{to{opacity:.9}}
+  @keyframes pulse{0%{opacity:.9;transform:scale(1)}100%{opacity:0;transform:scale(1.5)}}
+
+  .alertcard{
+    margin-top:26px;max-width:520px;
+    background:var(--panel);border:1px solid var(--line);border-left:3px solid var(--fail);
+    border-radius:10px;padding:18px 20px;
+    opacity:0;transform:translateY(14px);
+    animation:cardin .5s ease 1.6s forwards;
+    box-shadow:0 18px 50px rgba(0,0,0,.45);
+  }
+  @keyframes cardin{to{opacity:1;transform:none}}
+  .alertcard .meta{
+    display:flex;gap:10px;align-items:center;font-family:var(--mono);font-size:12px;color:var(--muted);margin-bottom:10px;
+  }
+  .alertcard .badge{
+    background:rgba(255,92,102,.14);color:var(--fail);
+    padding:2px 8px;border-radius:4px;font-weight:600;letter-spacing:.06em;
+  }
+  .alertcard h3{font-size:16px;font-weight:700;margin-bottom:6px}
+  .alertcard p{font-family:var(--mono);font-size:13px;color:var(--muted)}
+  .alertcard p code{color:var(--warn)}
+  .alertcard .open{
+    display:inline-block;margin-top:12px;font-family:var(--mono);font-size:12px;font-weight:600;
+    color:var(--fail);text-decoration:none;border-bottom:1px dashed var(--fail);
+  }
+
+  /* ── sections ───────────────────────────────── */
+  section{padding:78px 0;border-bottom:1px solid var(--line)}
+  .kicker{
+    font-family:var(--mono);font-size:12px;letter-spacing:.18em;text-transform:uppercase;
+    color:var(--muted);margin-bottom:14px;
+  }
+  h2{
+    font-weight:850;font-variation-settings:'wdth' 112;
+    font-size:clamp(26px,3.6vw,38px);letter-spacing:-.01em;margin-bottom:14px;
+  }
+  .lede{color:var(--muted);max-width:60ch;margin-bottom:42px}
+  .lede strong{color:var(--text)}
+
+  /* components list — status-page style */
+  .component{
+    display:grid;grid-template-columns:120px 1fr;gap:26px;
+    padding:26px 0;border-top:1px solid var(--line);
+  }
+  .component:last-child{border-bottom:1px solid var(--line)}
+  .horizon{
+    font-family:var(--mono);font-size:12px;letter-spacing:.14em;
+    display:flex;flex-direction:column;gap:6px;
+  }
+  .horizon .h-label{color:var(--muted)}
+  .horizon .h-val{font-size:18px;font-weight:600}
+  .c-seconds .h-val{color:var(--fail)}
+  .c-minutes .h-val{color:var(--warn)}
+  .c-days .h-val{color:var(--ok)}
+  .component h3{font-size:19px;font-weight:750;margin-bottom:4px}
+  .component .trigger{font-family:var(--mono);font-size:12px;color:var(--muted);margin-bottom:10px}
+  .component p{color:var(--muted);max-width:62ch}
+  .component p strong{color:var(--text);font-weight:600}
+
+  /* terminal */
+  .term{
+    background:var(--panel-2);border:1px solid var(--line);border-radius:12px;
+    font-family:var(--mono);font-size:13.5px;line-height:1.9;
+    overflow:hidden;max-width:760px;
+  }
+  .term-head{
+    display:flex;gap:6px;padding:12px 16px;border-bottom:1px solid var(--line);
+  }
+  .term-head span{width:10px;height:10px;border-radius:50%;background:var(--line)}
+  .term-body{padding:20px 22px;overflow-x:auto}
+  .term-body .c{color:var(--muted)}
+  .term-body .g{color:var(--ok)}
+  .term-body .y{color:var(--warn)}
+  .steps{counter-reset:step;margin-top:40px;display:grid;gap:0}
+  .step{
+    counter-increment:step;display:grid;grid-template-columns:54px 1fr;gap:20px;
+    padding:20px 0;border-top:1px solid var(--line);align-items:baseline;
+  }
+  .step::before{
+    content:counter(step,decimal-leading-zero);
+    font-family:var(--mono);font-size:14px;color:var(--ok);font-weight:600;
+  }
+  .step h3{font-size:16px;font-weight:700;display:inline}
+  .step p{color:var(--muted);font-size:15px;margin-top:4px}
+  .step code{
+    font-family:var(--mono);font-size:13px;color:var(--warn);
+    background:var(--panel-2);padding:1px 6px;border-radius:4px;border:1px solid var(--line);
+  }
+
+  /* honesty */
+  .honest{background:var(--panel-2)}
+  .honest ul{list-style:none;display:grid;gap:18px;max-width:64ch}
+  .honest li{
+    color:var(--muted);padding-left:26px;position:relative;
+  }
+  .honest li::before{
+    content:'—';position:absolute;left:0;color:var(--warn);font-family:var(--mono);
+  }
+  .honest li strong{color:var(--text)}
+
+  /* footer */
+  footer{padding:88px 0 64px;text-align:left}
+  footer h2{max-width:22ch}
+  footer .ctas{margin-top:30px}
+  .colophon{
+    margin-top:70px;padding-top:24px;border-top:1px solid var(--line);
+    display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;
+    font-family:var(--mono);font-size:12px;color:var(--muted);
+  }
+  .colophon a{color:var(--muted)}
+  .colophon a:hover{color:var(--text)}
+
+  @media (max-width:640px){
+    .component{grid-template-columns:1fr;gap:10px}
+    .horizon{flex-direction:row;align-items:baseline;gap:12px}
+    .tick:nth-child(n+41){display:none}
+    .statusbar .left span:last-child{display:none}
+    .statusbar .left::after{content:'WORKFLOW SENTINEL';letter-spacing:.08em}
+    .monitor-label{flex-wrap:wrap;gap:6px}
+  }
+  @media (prefers-reduced-motion:reduce){
+    .tick{animation:none;opacity:.9}
+    .tick.fail::after{animation:none;opacity:0}
+    .alertcard{animation:none;opacity:1;transform:none}
+    .btn:hover{transform:none}
+    html{scroll-behavior:auto}
+  }
+</style>
+</head>
+<body>
+
+<div class="statusbar">
+  <div class="wrap">
+    <div class="left"><span class="dot" aria-hidden="true"></span><span>WORKFLOW&nbsp;SENTINEL&nbsp;·&nbsp;ALL&nbsp;SYSTEMS&nbsp;OBSERVED</span></div>
+    <a href="https://github.com/MehmoodBhutta/workflow-sentinel">GITHUB&nbsp;↗</a>
+  </div>
+</div>
+
+<header class="hero">
+  <div class="wrap">
+    <p class="eyebrow">Monitoring kit · self-hosted n8n</p>
+    <h1>Your workflows fail <span class="quiet">quietly.</span><br>Sentinel <span class="loud">doesn't.</span></h1>
+    <p class="sub">Three importable n8n workflows that turn silent failures into <strong>instant Slack alerts</strong>, back them up with a <strong>5-minute API watchdog</strong>, and report a <strong>daily health digest</strong>. No database, no community nodes, no agents — five minutes to install.</p>
+    <div class="ctas">
+      <a class="btn btn-primary" href="https://github.com/MehmoodBhutta/workflow-sentinel">Get the workflows →</a>
+      <a class="btn btn-ghost" href="#install">5-minute install</a>
+    </div>
+
+    <!-- signature: uptime strip -->
+    <div class="monitor" aria-label="Illustration: 24 hours of workflow executions with one failure detected">
+      <div class="monitor-label">
+        <span>PRODUCTION&nbsp;WORKFLOWS&nbsp;·&nbsp;LAST&nbsp;24H</span>
+        <span class="pct">98.8%&nbsp;SUCCESS</span>
+      </div>
+      <div class="ticks" id="ticks" aria-hidden="true"></div>
+
+      <div class="alertcard" role="img" aria-label="Example Slack alert: workflow Client Report Builder failed at HTTP Request node">
+        <div class="meta"><span class="badge">FAILED</span><span>#sentinel-alerts · just now</span></div>
+        <h3>🚨 Workflow failed: Client Report Builder</h3>
+        <p>Node <code>HTTP Request → CRM Sync</code> · 429 Too Many Requests<br>Execution #4182 · production · 03:07:12 UTC</p>
+        <a class="open" href="https://github.com/MehmoodBhutta/workflow-sentinel">Open execution →</a>
+      </div>
+    </div>
+  </div>
+</header>
+
+<section id="sentinels">
+  <div class="wrap">
+    <p class="kicker">The three sentinels</p>
+    <h2>Three layers. Three time horizons.</h2>
+    <p class="lede">Most outages hide in the gap between “it just broke” and “someone finally looked.” Sentinel closes that gap at <strong>three different timescales</strong> — so nothing slips through.</p>
+
+    <div class="component c-seconds">
+      <div class="horizon"><span class="h-label">REACTS&nbsp;IN</span><span class="h-val">SECONDS</span></div>
+      <div>
+        <h3>01 · Error Sentinel</h3>
+        <p class="trigger">trigger: n8n Error Trigger · output: Slack Block Kit alert</p>
+        <p>The moment any wired-up workflow fails, Slack gets the <strong>workflow name, the exact node that died, the error message, and a one-click deep link</strong> to the execution. Designed to be read by a half-asleep human: one glance, one click, full context.</p>
+      </div>
+    </div>
+
+    <div class="component c-minutes">
+      <div class="horizon"><span class="h-label">REACTS&nbsp;IN</span><span class="h-val">MINUTES</span></div>
+      <div>
+        <h3>02 · Execution Watchdog</h3>
+        <p class="trigger">trigger: every 5 min · source: n8n REST API · dedupe: workflow static data</p>
+        <p>The safety net. It polls <strong>/api/v1/executions</strong> for failures the Error Trigger can never see — workflows where nobody set an error workflow, sub-workflow edge cases. Every failure alerts <strong>exactly once</strong>, deduplicated without any external database.</p>
+      </div>
+    </div>
+
+    <div class="component c-days">
+      <div class="horizon"><span class="h-label">REACTS&nbsp;IN</span><span class="h-val">DAYS</span></div>
+      <div>
+        <h3>03 · Daily Digest</h3>
+        <p class="trigger">trigger: 09:00 daily · output: per-workflow success rates, worst first</p>
+        <p>Hard failures page you; <strong>slow rot doesn't</strong>. A workflow quietly degrading to 80% success never trips an alarm — until the morning digest ranks it 🔴 at the top of the list with its 24-hour run count and failure rate.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="install">
+  <div class="wrap">
+    <p class="kicker">Quick start</p>
+    <h2>Five minutes. Three env vars. Done.</h2>
+    <p class="lede">No npm installs, no community nodes, no schema migrations. If you can paste JSON, you can ship monitoring before your coffee cools.</p>
+
+    <div class="term" role="img" aria-label="Terminal showing the three environment variables required">
+      <div class="term-head"><span></span><span></span><span></span></div>
+      <div class="term-body">
+<span class="c"># where your n8n runs (docker-compose.yml / .env)</span><br>
+<span class="g">N8N_BASE_URL</span>=https://n8n.yourdomain.com<br>
+<span class="g">N8N_API_KEY</span>=<span class="y">n8n_api_xxxxxxxxxxxx</span><br>
+<span class="g">SENTINEL_SLACK_WEBHOOK</span>=<span class="y">https://hooks.slack.com/services/T000/B000/xxxx</span>
+      </div>
+    </div>
+
+    <div class="steps">
+      <div class="step"><div><h3>Set the env vars</h3><p>Three variables where n8n runs. The API key is read-only traffic to your own instance; the webhook is where alerts land.</p></div></div>
+      <div class="step"><div><h3>Import the three workflows</h3><p><code>Workflows → Import from File</code> — pick each JSON from the repo, activate all three.</p></div></div>
+      <div class="step"><div><h3>Wire your workflows to the Sentinel</h3><p>In each production workflow: <code>Settings → Error Workflow → Sentinel · 01</code>. One minute each — the highest-leverage minute you'll spend on reliability.</p></div></div>
+      <div class="step"><div><h3>Break something on purpose</h3><p>Throw an error, run it, watch Slack light up. Untested alerting isn't alerting — it's decoration.</p></div></div>
+    </div>
+  </div>
+</section>
+
+<section class="honest">
+  <div class="wrap">
+    <p class="kicker">Honesty section</p>
+    <h2>What Sentinel won't do.</h2>
+    <p class="lede">Tools that hide their limits get uninstalled. Here are the limits.</p>
+    <ul>
+      <li><strong>It can't tell you n8n itself is down.</strong> A monitor living inside the thing it monitors shares its fate. Pair it with one free external ping on <strong>/healthz</strong> and you're fully covered.</li>
+      <li><strong>It won't page your phone.</strong> It posts to Slack; Slack → PagerDuty routing is a Slack-side concern.</li>
+      <li><strong>It's not historical analytics.</strong> The digest is a rolling 24-hour window. Long-term trend storage is on the roadmap.</li>
+    </ul>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <p class="kicker">Extracted from production</p>
+    <h2>12 months on self-hosted AWS. 10+ workflows. Zero unplanned downtime.</h2>
+    <p class="lede">This isn't a demo — it's the seatbelt I actually wear. Import it, break something on purpose, and never find out from a client again.</p>
+    <div class="ctas">
+      <a class="btn btn-primary" href="https://github.com/MehmoodBhutta/workflow-sentinel">Get Workflow Sentinel →</a>
+    </div>
+    <div class="colophon">
+      <span>© 2026 Mehmood Jamal Bhutta · MIT License</span>
+      <span><a href="https://github.com/MehmoodBhutta">GitHub</a> · <a href="https://linkedin.com/in/mehmood-jb">LinkedIn</a></span>
+    </div>
+  </div>
+</footer>
+
+<script>
+  // Build the uptime strip: 80 ticks, one failure at ~70%, staggered reveal.
+  (function(){
+    var strip = document.getElementById('ticks');
+    var total = 80, failAt = 29;
+    var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    for (var i = 0; i < total; i++) {
+      var t = document.createElement('div');
+      t.className = 'tick' + (i === failAt ? ' fail' : '');
+      if (!reduced) t.style.animationDelay = (i * 14) + 'ms';
+      strip.appendChild(t);
+    }
+  })();
+</script>
+
+</body>
+</html>

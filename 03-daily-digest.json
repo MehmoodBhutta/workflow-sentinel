@@ -1,0 +1,183 @@
+{
+  "name": "Sentinel \u00b7 03 \u00b7 Daily Digest",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "days",
+              "triggerAtHour": 9,
+              "triggerAtMinute": 0
+            }
+          ]
+        }
+      },
+      "id": "a1b2c3d4-0003-4000-8000-000000000001",
+      "name": "Every Morning 9:00",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        -280,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "={{ $env.N8N_BASE_URL }}/api/v1/workflows",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "active",
+              "value": "true"
+            }
+          ]
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-N8N-API-KEY",
+              "value": "={{ $env.N8N_API_KEY }}"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 15000
+        }
+      },
+      "id": "a1b2c3d4-0003-4000-8000-000000000002",
+      "name": "Fetch Workflows",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -40,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "={{ $env.N8N_BASE_URL }}/api/v1/executions",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "limit",
+              "value": "250"
+            }
+          ]
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-N8N-API-KEY",
+              "value": "={{ $env.N8N_API_KEY }}"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 15000
+        }
+      },
+      "id": "a1b2c3d4-0003-4000-8000-000000000003",
+      "name": "Fetch Recent Executions",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        200,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Workflow Sentinel \u2014 Daily Digest\n// Joins workflow names with the last 24h of executions and computes\n// per-workflow success rates.\n\nconst workflowsResp = $('Fetch Workflows').first().json;\nconst executionsResp = $('Fetch Recent Executions').first().json;\n\nconst workflows = workflowsResp.data || [];\nconst executions = executionsResp.data || [];\n\nconst nameById = Object.fromEntries(workflows.map((w) => [String(w.id), w.name]));\n\nconst cutoff = Date.now() - 24 * 60 * 60 * 1000;\nconst recent = executions.filter((ex) => {\n  const t = new Date(ex.startedAt || ex.stoppedAt || 0).getTime();\n  return t >= cutoff;\n});\n\nconst stats = {};\nfor (const ex of recent) {\n  const key = String(ex.workflowId);\n  stats[key] = stats[key] || { total: 0, success: 0, error: 0 };\n  stats[key].total += 1;\n  if (ex.status === 'success') stats[key].success += 1;\n  if (ex.status === 'error' || ex.status === 'crashed') stats[key].error += 1;\n}\n\nconst rows = Object.entries(stats)\n  .map(([id, s]) => {\n    const rate = s.total ? Math.round((s.success / s.total) * 100) : 0;\n    const icon = s.error === 0 ? '\ud83d\udfe2' : rate >= 90 ? '\ud83d\udfe1' : '\ud83d\udd34';\n    const name = nameById[id] || `workflow ${id}`;\n    return { name, icon, rate, ...s };\n  })\n  .sort((a, b) => a.rate - b.rate); // worst offenders first\n\nconst totals = rows.reduce(\n  (acc, r) => ({ total: acc.total + r.total, error: acc.error + r.error }),\n  { total: 0, error: 0 }\n);\nconst overallRate = totals.total\n  ? Math.round(((totals.total - totals.error) / totals.total) * 100)\n  : 100;\n\nconst lines = rows.length\n  ? rows\n      .map((r) => `${r.icon} *${r.name}* \u2014 ${r.rate}% success (${r.total} runs, ${r.error} failed)`)\n      .join('\\n')\n  : '_No executions in the last 24 hours._';\n\nconst slackPayload = {\n  text: `Daily digest: ${overallRate}% success across ${totals.total} executions`,\n  blocks: [\n    {\n      type: 'header',\n      text: { type: 'plain_text', text: '\ud83d\udcca n8n Daily Digest', emoji: true },\n    },\n    {\n      type: 'section',\n      text: {\n        type: 'mrkdwn',\n        text: `*Last 24 hours:* ${totals.total} executions \u00b7 ${totals.error} failures \u00b7 *${overallRate}% success*`,\n      },\n    },\n    { type: 'divider' },\n    { type: 'section', text: { type: 'mrkdwn', text: lines } },\n    {\n      type: 'context',\n      elements: [{ type: 'mrkdwn', text: 'Workflow Sentinel \u00b7 Daily Digest' }],\n    },\n  ],\n};\n\nreturn [{ json: { slackPayload } }];\n"
+      },
+      "id": "a1b2c3d4-0003-4000-8000-000000000004",
+      "name": "Build Digest",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        440,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.SENTINEL_SLACK_WEBHOOK }}",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json.slackPayload) }}",
+        "options": {
+          "timeout": 10000
+        }
+      },
+      "id": "a1b2c3d4-0003-4000-8000-000000000005",
+      "name": "Send Digest to Slack",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        680,
+        0
+      ]
+    }
+  ],
+  "connections": {
+    "Every Morning 9:00": {
+      "main": [
+        [
+          {
+            "node": "Fetch Workflows",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch Workflows": {
+      "main": [
+        [
+          {
+            "node": "Fetch Recent Executions",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch Recent Executions": {
+      "main": [
+        [
+          {
+            "node": "Build Digest",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Digest": {
+      "main": [
+        [
+          {
+            "node": "Send Digest to Slack",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {},
+  "meta": {
+    "templateCredsSetupCompleted": true
+  },
+  "tags": []
+}
