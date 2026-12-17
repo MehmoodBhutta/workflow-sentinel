@@ -1,0 +1,151 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 280" width="900" height="280" role="img" aria-label="Workflow Sentinel — monitoring and alerting for self-hosted n8n">
+  <style>
+    .bg { fill: #0B1220; }
+    .mono { font-family: 'SF Mono', 'Cascadia Code', Consolas, 'Courier New', monospace; }
+    .sans { font-family: -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif; }
+    .muted { fill: #8B96AC; }
+    .text { fill: #E9EEF8; }
+    .ok { fill: #2BD576; }
+    .fail { fill: #FF5C66; }
+
+    .dot {
+      animation: breathe 2.4s ease-in-out infinite;
+      transform-origin: 36px 34px;
+    }
+    @keyframes breathe {
+      0%, 100% { opacity: 1; }
+      50% { opacity: .35; }
+    }
+
+    .tick {
+      opacity: 0;
+      animation: tickloop 7s ease infinite;
+    }
+    @keyframes tickloop {
+      0%   { opacity: 0; transform: translateY(4px); }
+      6%   { opacity: .9; transform: translateY(0); }
+      88%  { opacity: .9; transform: translateY(0); }
+      96%  { opacity: 0; }
+      100% { opacity: 0; }
+    }
+
+    .ring {
+      fill: none;
+      stroke: #FF5C66;
+      stroke-width: 1.5;
+      opacity: 0;
+      transform-origin: 511px 219px;
+      animation: ring 7s ease-out infinite;
+    }
+    @keyframes ring {
+      0%, 38%  { opacity: 0; transform: scale(.6); }
+      42%      { opacity: .9; transform: scale(.7); }
+      60%      { opacity: 0; transform: scale(2.2); }
+      100%     { opacity: 0; transform: scale(2.2); }
+    }
+
+    .scan {
+      animation: scan 7s linear infinite;
+    }
+    @keyframes scan {
+      0%   { transform: translateX(0); opacity: 0; }
+      4%   { opacity: .8; }
+      80%  { opacity: .8; }
+      84%  { transform: translateX(776px); opacity: 0; }
+      100% { transform: translateX(776px); opacity: 0; }
+    }
+
+    .alerttxt {
+      opacity: 0;
+      animation: alertin 7s ease infinite;
+    }
+    @keyframes alertin {
+      0%, 40%  { opacity: 0; }
+      46%, 90% { opacity: 1; }
+      96%, 100%{ opacity: 0; }
+    }
+  </style>
+
+  <!-- background -->
+  <rect class="bg" x="0" y="0" width="900" height="280" rx="14"/>
+  <rect x="0.75" y="0.75" width="898.5" height="278.5" rx="13.25" fill="none" stroke="#1E2A44" stroke-width="1.5"/>
+
+  <!-- status line -->
+  <circle class="dot ok" cx="36" cy="34" r="4"/>
+  <text class="mono muted" x="50" y="38" font-size="11" letter-spacing="2">WORKFLOW SENTINEL · ALL SYSTEMS OBSERVED</text>
+  <text class="mono muted" x="864" y="38" font-size="11" letter-spacing="2" text-anchor="end">v1.0</text>
+
+  <!-- title -->
+  <text class="sans text" x="34" y="106" font-size="44" font-weight="800" letter-spacing="-1">Your workflows fail <tspan class="muted">quietly.</tspan></text>
+  <text class="sans text" x="34" y="152" font-size="44" font-weight="800" letter-spacing="-1">Sentinel <tspan class="fail">doesn't.</tspan></text>
+
+  <!-- monitor label -->
+  <text class="mono muted" x="34" y="192" font-size="10" letter-spacing="2">PRODUCTION WORKFLOWS · LAST 24H</text>
+  <text class="mono ok" x="866" y="192" font-size="10" letter-spacing="2" text-anchor="end">98.8% SUCCESS</text>
+
+  <!-- uptime ticks: 52 ticks, x from 34, width 12, gap 4; fail tick index 30 -->
+  <g>
+    <rect class="tick ok" style="animation-delay:.00s" x="34"  y="204" width="12" height="30" rx="2"/>
+    <rect class="tick ok" style="animation-delay:.05s" x="50"  y="204" width="12" height="30" rx="2"/>
+    <rect class="tick ok" style="animation-delay:.10s" x="66"  y="204" width="12" height="30" rx="2"/>
+    <rect class="tick ok" style="animation-delay:.15s" x="82"  y="204" width="12" height="30" rx="2"/>
+    <rect class="tick ok" style="animation-delay:.20s" x="98"  y="204" width="12" height="30" rx="2"/>
+    <rect class="tick ok" style="animation-delay:.25s" x="114" y="204" width="12" height="30" rx="2"/>
+    <rect class="tick ok" style="animation-delay:.30s" x="130" y="204" width="12" height="30" rx="2"/>
+    <rect class="tick ok" style="animation-delay:.35s" x="146" y="204" width="12" height="30" rx="2"/>
+    <rect class="tick ok" style="animation-delay:.40s" x="162" y="204" width="12" height="30" rx="2"/>
+    <rect class="tick ok" style="animation-delay:.45s" x="178" y="204" width="12" height="30" rx="2"/>
+    <rect class="tick ok" style="animation-delay:.50s" x="194" y="204" width="12" height="30" rx="2"/>
+    <rect class="tick ok" style="animation-delay:.55s" x="210" y="204" width="12" height="30" rx="2"/>
+    <rect class="tick ok" style="animation-delay:.60s" x="226" y="204" width="12" height="30" rx="2"/>
+    <rect class="tick ok" style="animation-delay:.65s" x="242" y="204" width="12" height="30" rx="2"/>
+    <rect class="tick ok" style="animation-delay:.70s" x="258" y="204" width="12" height="30" rx="2"/>
+    <rect class="tick ok" style="animation-delay:.75s" x="274" y="204" width="12" height="30" rx="2"/>
+    <rect class="tick ok" style="animation-delay:.80s" x="290" y="204" width="12" height="30" rx="2"/>
+    <rect class="tick ok" style="animation-delay:.85s" x="306" y="204" width="12" height="30" rx="2"/>
+    <rect class="tick ok" style="animation-delay:.90s" x="322" y="204" width="12" height="30" rx="2"/>
+    <rect class="tick ok" style="animation-delay:.95s" x="338" y="204" width="12" height="30" rx="2"/>
+    <rect class="tick ok" style="animation-delay:1.00s" x="354" y="204" width="12" height="30" rx="2"/>
+    <rect class="tick ok" style="animation-delay:1.05s" x="370" y="204" width="12" height="30" rx="2"/>
+    <rect class="tick ok" style="animation-delay:1.10s" x="386" y="204" width="12" height="30" rx="2"/>
+    <rect class="tick ok" style="animation-delay:1.15s" x="402" y="204" width="12" height="30" rx="2"/>
+    <rect class="tick ok" style="animation-delay:1.20s" x="418" y="204" width="12" height="30" rx="2"/>
+    <rect class="tick ok" style="animation-delay:1.25s" x="434" y="204" width="12" height="30" rx="2"/>
+    <rect class="tick ok" style="animation-delay:1.30s" x="450" y="204" width="12" height="30" rx="2"/>
+    <rect class="tick ok" style="animation-delay:1.35s" x="466" y="204" width="12" height="30" rx="2"/>
+    <rect class="tick ok" style="animation-delay:1.40s" x="482" y="204" width="12" height="30" rx="2"/>
+    <rect class="tick ok" style="animation-delay:1.45s" x="498" y="204" width="12" height="30" rx="2"/>
+    <rect class="tick fail" style="animation-delay:1.50s" x="514" y="204" width="12" height="30" rx="2"/>
+    <rect class="tick ok" style="animation-delay:1.55s" x="530" y="204" width="12" height="30" rx="2"/>
+    <rect class="tick ok" style="animation-delay:1.60s" x="546" y="204" width="12" height="30" rx="2"/>
+    <rect class="tick ok" style="animation-delay:1.65s" x="562" y="204" width="12" height="30" rx="2"/>
+    <rect class="tick ok" style="animation-delay:1.70s" x="578" y="204" width="12" height="30" rx="2"/>
+    <rect class="tick ok" style="animation-delay:1.75s" x="594" y="204" width="12" height="30" rx="2"/>
+    <rect class="tick ok" style="animation-delay:1.80s" x="610" y="204" width="12" height="30" rx="2"/>
+    <rect class="tick ok" style="animation-delay:1.85s" x="626" y="204" width="12" height="30" rx="2"/>
+    <rect class="tick ok" style="animation-delay:1.90s" x="642" y="204" width="12" height="30" rx="2"/>
+    <rect class="tick ok" style="animation-delay:1.95s" x="658" y="204" width="12" height="30" rx="2"/>
+    <rect class="tick ok" style="animation-delay:2.00s" x="674" y="204" width="12" height="30" rx="2"/>
+    <rect class="tick ok" style="animation-delay:2.05s" x="690" y="204" width="12" height="30" rx="2"/>
+    <rect class="tick ok" style="animation-delay:2.10s" x="706" y="204" width="12" height="30" rx="2"/>
+    <rect class="tick ok" style="animation-delay:2.15s" x="722" y="204" width="12" height="30" rx="2"/>
+    <rect class="tick ok" style="animation-delay:2.20s" x="738" y="204" width="12" height="30" rx="2"/>
+    <rect class="tick ok" style="animation-delay:2.25s" x="754" y="204" width="12" height="30" rx="2"/>
+    <rect class="tick ok" style="animation-delay:2.30s" x="770" y="204" width="12" height="30" rx="2"/>
+    <rect class="tick ok" style="animation-delay:2.35s" x="786" y="204" width="12" height="30" rx="2"/>
+    <rect class="tick ok" style="animation-delay:2.40s" x="802" y="204" width="12" height="30" rx="2"/>
+    <rect class="tick ok" style="animation-delay:2.45s" x="818" y="204" width="12" height="30" rx="2"/>
+    <rect class="tick ok" style="animation-delay:2.50s" x="834" y="204" width="12" height="30" rx="2"/>
+    <rect class="tick ok" style="animation-delay:2.55s" x="850" y="204" width="12" height="30" rx="2"/>
+  </g>
+
+  <!-- pulsing ring around the failure tick -->
+  <rect class="ring" x="510" y="200" width="20" height="38" rx="4"/>
+
+  <!-- scan sweep across the strip -->
+  <rect class="scan" x="34" y="198" width="3" height="42" rx="1.5" fill="#E9EEF8" opacity="0"/>
+
+  <!-- alert caption appears when the red tick is found -->
+  <text class="mono fail alerttxt" x="866" y="260" font-size="10" letter-spacing="2" text-anchor="end">🚨 FAILURE DETECTED → SLACK ALERT SENT</text>
+  <text class="mono muted" x="34" y="260" font-size="10" letter-spacing="2">SECONDS · MINUTES · DAYS</text>
+</svg>
