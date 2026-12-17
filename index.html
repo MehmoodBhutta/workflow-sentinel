@@ -300,21 +300,22 @@
 <section id="install">
   <div class="wrap">
     <p class="kicker">Quick start</p>
-    <h2>Five minutes. Three env vars. Done.</h2>
+    <h2>Five minutes. Four env vars. Done.</h2>
     <p class="lede">No npm installs, no community nodes, no schema migrations. If you can paste JSON, you can ship monitoring before your coffee cools.</p>
 
-    <div class="term" role="img" aria-label="Terminal showing the three environment variables required">
+    <div class="term" role="img" aria-label="Terminal showing the four environment variables required">
       <div class="term-head"><span></span><span></span><span></span></div>
       <div class="term-body">
 <span class="c"># where your n8n runs (docker-compose.yml / .env)</span><br>
 <span class="g">N8N_BASE_URL</span>=https://n8n.yourdomain.com<br>
 <span class="g">N8N_API_KEY</span>=<span class="y">n8n_api_xxxxxxxxxxxx</span><br>
+<span class="g">N8N_BLOCK_ENV_ACCESS_IN_NODE</span>=<span class="y">false</span><br>
 <span class="g">SENTINEL_SLACK_WEBHOOK</span>=<span class="y">https://hooks.slack.com/services/T000/B000/xxxx</span>
       </div>
     </div>
 
     <div class="steps">
-      <div class="step"><div><h3>Set the env vars</h3><p>Three variables where n8n runs. The API key is read-only traffic to your own instance; the webhook is where alerts land.</p></div></div>
+      <div class="step"><div><h3>Set the env vars</h3><p>Four variables where n8n runs. The API key is read-only traffic to your own instance; the webhook is where alerts land.</p></div></div>
       <div class="step"><div><h3>Import the three workflows</h3><p><code>Workflows → Import from File</code> — pick each JSON from the repo, activate all three.</p></div></div>
       <div class="step"><div><h3>Wire your workflows to the Sentinel</h3><p>In each production workflow: <code>Settings → Error Workflow → Sentinel · 01</code>. One minute each — the highest-leverage minute you'll spend on reliability.</p></div></div>
       <div class="step"><div><h3>Break something on purpose</h3><p>Throw an error, run it, watch Slack light up. Untested alerting isn't alerting — it's decoration.</p></div></div>

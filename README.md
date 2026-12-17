@@ -50,15 +50,16 @@ Three layers, three time horizons: **seconds** (alert), **minutes** (safety net)
 
 **You need:** a self-hosted n8n instance, an [n8n API key](https://docs.n8n.io/api/authentication/), and a [Slack incoming webhook](https://api.slack.com/messaging/webhooks). Total setup: ~5 minutes.
 
-**1 · Set three environment variables** where n8n runs (e.g. your `docker-compose.yml` or `.env`):
+**1 · Set four environment variables** where n8n runs (e.g. your `docker-compose.yml` or `.env`):
 
 ```bash
 N8N_BASE_URL=https://n8n.yourdomain.com   # no trailing slash
 N8N_API_KEY=n8n_api_xxxxxxxxxxxx          # Settings → n8n API
 SENTINEL_SLACK_WEBHOOK=https://hooks.slack.com/services/T000/B000/xxxx
+N8N_BLOCK_ENV_ACCESS_IN_NODE=false        # required on n8n 2.x, see below
 ```
 
-> Using `$env` in Code/HTTP nodes requires `N8N_BLOCK_ENV_ACCESS_IN_NODE=false` (the default on self-hosted).
+> **On n8n 2.x, don't skip the last one.** These workflows read their settings through `$env`, which n8n 2.x blocks by default. Without it every Sentinel run stops with `access to env vars denied` and **no alert is sent**. It lets any workflow on the instance read environment variables, so only set it where you trust everyone who can edit workflows. Restart n8n after changing it.
 
 **2 · Import the three workflows**  in n8n: *Workflows → Import from File* → pick each JSON in [`/workflows`](workflows/). Activate all three.
 
