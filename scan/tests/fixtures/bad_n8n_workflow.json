@@ -1,0 +1,31 @@
+{
+  "name": "Lead Capture Flow",
+  "nodes": [
+    {
+      "name": "Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "parameters": { "path": "lead-capture", "authentication": "none" }
+    },
+    {
+      "name": "Send to CRM",
+      "type": "n8n-nodes-base.httpRequest",
+      "parameters": {
+        "url": "http://crm.internal.local:8080/leads",
+        "headerParameters": {
+          "parameters": [
+            { "name": "Authorization", "value": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMjM0NTY3ODkwIn0.dozjgNryP4J3jVmNHl0w5N_XgL0n3I9Pl46UP0e8RRg" }
+          ]
+        }
+      }
+    },
+    {
+      "name": "LLM Enrich",
+      "type": "n8n-nodes-base.httpRequest",
+      "parameters": {
+        "url": "https://api.openai.com/v1/chat/completions",
+        "jsonBody": "={ \"key\": \"sk-proj9x8y7z6w5vAbCdEfGhIjKl\", \"model\": \"gpt-4o\" }"
+      }
+    }
+  ],
+  "connections": {}
+}
