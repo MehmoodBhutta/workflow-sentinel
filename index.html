@@ -150,6 +150,8 @@
   .c-seconds .h-val{color:var(--fail)}
   .c-minutes .h-val{color:var(--warn)}
   .c-days .h-val{color:var(--ok)}
+  .c-preship .h-val{color:#4CC9F0}
+  #scan .term{margin-top:28px}
   .component h3{font-size:19px;font-weight:750;margin-bottom:4px}
   .component .trigger{font-family:var(--mono);font-size:12px;color:var(--muted);margin-bottom:10px}
   .component p{color:var(--muted);max-width:62ch}
@@ -236,7 +238,7 @@
 
 <header class="hero">
   <div class="wrap">
-    <p class="eyebrow">Monitoring kit · self-hosted n8n</p>
+    <p class="eyebrow">Scanner + monitoring kit · self-hosted n8n</p>
     <h1>Your workflows fail <span class="quiet">quietly.</span><br>Sentinel <span class="loud">doesn't.</span></h1>
     <p class="sub">Three importable n8n workflows that turn silent failures into <strong>instant Slack alerts</strong>, back them up with a <strong>5-minute API watchdog</strong>, and report a <strong>daily health digest</strong>. No database, no community nodes, no agents — five minutes to install.</p>
     <div class="ctas">
@@ -292,6 +294,33 @@
         <h3>03 · Daily Digest</h3>
         <p class="trigger">trigger: 09:00 daily · output: per-workflow success rates, worst first</p>
         <p>Hard failures page you; <strong>slow rot doesn't</strong>. A workflow quietly degrading to 80% success never trips an alarm — until the morning digest ranks it 🔴 at the top of the list with its 24-hour run count and failure rate.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="scan">
+  <div class="wrap">
+    <p class="kicker">Before you ship</p>
+    <h2>Catch the leak before it goes live.</h2>
+    <p class="lede">Plenty of 3 a.m. failures start as something that should never have shipped: a key pasted into a node, a webhook anyone can call. <strong>Sentinel Scan</strong> reads n8n exports and Python automation scripts and gives a verdict, <strong>BLOCK, HOLD, REVIEW or PASS</strong>, with a fix for every finding.</p>
+
+    <div class="component c-preship">
+      <div class="horizon"><span class="h-label">RUNS</span><span class="h-val">PRE-SHIP</span></div>
+      <div>
+        <h3>00 · Sentinel Scan</h3>
+        <p class="trigger">input: n8n workflow JSON, Python scripts · output: verdict, 0-100 score, client-ready HTML report</p>
+        <p>Finds <strong>leaked API keys</strong> (OpenAI, Gemini, AWS, Stripe, Slack and more, always masked in reports), <strong>webhooks anyone can trigger</strong>, and <strong>risky code</strong> such as <code>eval</code> and <code>shell=True</code>. Gate your CI with <code>--fail-on high</code>, auto-fix Python with <code>--fix</code>, or let an AI agent run it read-only over MCP.</p>
+      </div>
+    </div>
+
+    <div class="term" role="img" aria-label="Terminal showing how to install and run Sentinel Scan">
+      <div class="term-head"><span></span><span></span><span></span></div>
+      <div class="term-body">
+<span class="c"># from the repo</span><br>
+cd scan &amp;&amp; pip install -e .<br>
+<span class="g">sentinel-scan</span> ~/client-project/ --report <span class="y">report.html</span><br>
+<span class="g">sentinel-scan</span> path/ --fail-on <span class="y">high</span> <span class="c"># CI gate</span>
       </div>
     </div>
   </div>

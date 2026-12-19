@@ -2,15 +2,16 @@
 
 ![Workflow Sentinel  your n8n workflows fail quietly. Sentinel doesn't.](docs/assets/sentinel-banner.svg)
 
-A drop-in monitoring & alerting kit for self-hosted n8n 
-three importable workflows that catch failures, dedupe alerts, and report daily health to Slack.
+Security and reliability for self-hosted n8n.<br>
+A scanner that catches leaked keys and open webhooks **before you ship**,<br>
+and three importable workflows that alert you in Slack when anything fails **after**.
 
 [![n8n](https://img.shields.io/badge/built%20for-n8n-EA4B71?logo=n8n&logoColor=white)](https://n8n.io)
 [![License: MIT](https://img.shields.io/badge/license-MIT-2BD576)](LICENSE)
 [![Self-hosted](https://img.shields.io/badge/self--hosted-AWS%20%7C%20Docker%20%7C%20anywhere-0B1220)](#-quick-start)
 [![PRs Welcome](https://img.shields.io/badge/PRs-welcome-FFB454)](#-contributing)
 
-**[Landing page](https://mehmoodbhutta.github.io/workflow-sentinel/)** · **[Quick start](#-quick-start)** · **[How it works](#-the-three-sentinels)** · **[FAQ](#-faq)**
+**[Landing page](https://mehmoodbhutta.github.io/workflow-sentinel/)** · **[Scan before you ship](#-before-you-ship-sentinel-scan)** · **[Quick start](#-quick-start)** · **[How it works](#-the-three-sentinels)** · **[FAQ](#-faq)**
 
 </div>
 
@@ -43,6 +44,25 @@ Out of the box, n8n gives you an executions list you have to *remember to look a
 </div>
 
 Three layers, three time horizons: **seconds** (alert), **minutes** (safety net), **days** (trends). Most outages hide in one of the gaps between those  Sentinel covers all three.
+
+---
+
+## 🔍 Before You Ship: Sentinel Scan
+
+The workflows above tell you when something breaks. [`scan/`](scan/) stops the avoidable breaks from shipping at all. It reads n8n workflow exports and Python automation scripts and gives a verdict (**BLOCK / HOLD / REVIEW / PASS**) with a fix for every finding:
+
+- **Leaked keys:** OpenAI, Google and Gemini, AWS, Stripe, Slack, GitHub, Telegram and more, plus passwords in connection strings. Reports never show the full key.
+- **Open webhooks:** webhook nodes with no authentication, plain-HTTP and internal endpoints, auth headers typed into HTTP Request nodes.
+- **Risky code and data handling:** `eval`, `shell=True`, SQL built from strings, customer data in logs or sent to AI APIs.
+
+```bash
+cd scan && pip install -e .
+sentinel-scan ~/client-project/ --report report.html --client "Acme Ltd"
+sentinel-scan path/ --fail-on high      # CI gate
+sentinel-scan path/ --fix               # move keys to env vars, add timeouts (Python files)
+```
+
+It also runs as an MCP server, so Claude Desktop, Cursor and other AI agents can scan a project read-only. Full details: [scan/README.md](scan/README.md).
 
 ---
 
@@ -115,6 +135,8 @@ Tools that hide their limits get uninstalled. These are the limits.
 - [ ] Per-workflow alert routing (map workflow → channel)
 - [ ] Latency tracking: alert when a workflow runs 3× slower than its baseline
 - [ ] One-command installer via n8n API (`npx sentinel-install`)
+- [ ] Scanner: auto-fix n8n workflow JSON, not just Python
+- [ ] Scanner: SARIF output for GitHub code scanning
 
 ---
 
@@ -133,7 +155,7 @@ It never leaves your instance  the workflows read it at runtime via `$env`. Neve
 
 ## 🤝 Contributing
 
-Issues and PRs welcome  especially payload variants for other chat platforms and smarter digest math. Keep the kit dependency-free: if a contribution requires installing community nodes or external services, it probably belongs in the roadmap's "history" track instead.
+Issues and PRs welcome, especially alert formats for other chat platforms, smarter digest math, and new scanner rules. Start with the [open issues](https://github.com/MehmoodBhutta/workflow-sentinel/issues) and [CONTRIBUTING.md](CONTRIBUTING.md). Keep the three workflows dependency-free: if a contribution needs community nodes or external services, it probably belongs in the roadmap's "history" track instead. Scanner rules need a test and fake keys only.
 
 ---
 

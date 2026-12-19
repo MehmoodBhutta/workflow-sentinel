@@ -1,6 +1,11 @@
 # Contributing to Workflow Sentinel
 
-Thanks for wanting to help. Sentinel is three importable n8n workflows that tell you when your other workflows fail. Contributions of any size are welcome: a bug report, a fix, a new alert channel, or a better README.
+Thanks for wanting to help. Sentinel has two parts:
+
+- **`workflows/`**: three importable n8n workflows that tell you when your other workflows fail.
+- **`scan/`**: a Python scanner that checks n8n workflows and automation scripts for leaked keys, open webhooks and risky code before they ship.
+
+Contributions of any size are welcome: a bug report, a fix, a new alert channel, a new scanner rule, or a better README.
 
 ## Where to start
 
@@ -10,12 +15,13 @@ Thanks for wanting to help. Sentinel is three importable n8n workflows that tell
 
 ## Ground rules
 
-- **Built-in nodes only.** Anyone should be able to import the JSON into a fresh n8n and have it work. No community nodes and no extra services.
+- **Workflows: built-in nodes only.** Anyone should be able to import the JSON into a fresh n8n and have it work. No community nodes and no extra services.
+- **Scanner: fake keys only.** Test files must never contain a real key, token or password, even an expired one.
 - **No secrets in exports.** Never commit API keys, webhook URLs, credentials or your instance URL. Check the JSON before you open a PR.
 - **One alert per failure.** Whatever you add, it must not spam: dedupe, group, or summarise.
 - **Say what you tested on.** n8n version, and self-hosted or Cloud.
 
-## Running it locally
+## Running the workflows locally
 
 You need Docker and about 10 minutes.
 
@@ -51,6 +57,21 @@ Before opening a PR, check what applies:
 - [ ] The Watchdog run after it doesn't alert the same execution again.
 - [ ] The Daily Digest still runs and its numbers match the executions list.
 - [ ] The exported JSON contains no secrets or URLs from your instance.
+
+## Working on the scanner
+
+```bash
+cd scan
+pip install -e .
+PYTHONPATH=. python3 tests/test_engine.py
+```
+
+All tests must pass. Rules live in [`scan/sentinel_scan/rules/patterns.py`](scan/sentinel_scan/rules/patterns.py). For a new rule:
+
+- [ ] Add it with a clear title, severity and fix.
+- [ ] Add a fake example to `scan/tests/fixtures/` and a test that it's flagged.
+- [ ] Check the clean fixture still passes, so the rule doesn't cause false alarms.
+- [ ] Check the report masks the value, never showing the full secret.
 
 ## Pull requests
 
