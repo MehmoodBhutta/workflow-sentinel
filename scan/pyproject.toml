@@ -1,0 +1,18 @@
+[project]
+name = "sentinel-scan"
+version = "0.1.0"
+description = "Pre-production vulnerability scanner for n8n workflows and Python automation scripts"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+dependencies = ["fastmcp>=2,<5"]
+
+[project.scripts]
+sentinel-scan = "sentinel_scan.cli:main"
+sentinel-scan-mcp = "sentinel_scan.mcp_server:main"
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+include = ["sentinel_scan*"]
