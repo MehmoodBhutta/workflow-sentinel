@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>sentinel-scan — Automation Security Report</title>
+<style>
+  :root { --bg:#0b0c14; --panel:#141628; --panel2:#1a1d33; --ink:#e8eaf6; --mut:#8d99ae; --acc:#06d6a0; }
+  * { box-sizing:border-box; margin:0; }
+  body { background:var(--bg); color:var(--ink); font:15px/1.65 -apple-system,'Segoe UI',sans-serif; padding:40px 20px; }
+  .wrap { max-width:860px; margin:0 auto; }
+  header { margin-bottom:28px; }
+  .brand { font-size:12px; letter-spacing:3px; color:var(--mut); text-transform:uppercase; }
+  h1 { font-size:28px; font-weight:700; margin:6px 0 4px; }
+  .meta { color:var(--mut); font-size:13px; }
+  .verdict { display:inline-block; padding:8px 18px; border-radius:8px; font-weight:700; font-size:18px; color:#0b0c14; background:#ff3b5c; margin-top:12px; }
+  .panel { background:var(--panel); border-radius:14px; padding:24px; margin-bottom:22px; }
+  .top { display:flex; gap:30px; align-items:center; flex-wrap:wrap; }
+  .ring { width:150px; height:150px; flex-shrink:0; }
+  .ring-num { font-size:36px; font-weight:700; fill:var(--ink); }
+  .ring-grade { font-size:16px; fill:var(--mut); }
+  .ring-label { text-align:center; color:var(--mut); font-size:13px; margin-top:6px; }
+  h2 { font-size:18px; margin:30px 0 10px; }
+  h2 .count { color:var(--mut); font-weight:400; font-size:14px; margin-left:6px; }
+  .tip { color:var(--mut); font-size:13.5px; margin-bottom:14px; }
+  .summary-list { list-style:none; padding:0; }
+  .summary-list li { padding:6px 0; border-bottom:1px solid #22243a; font-size:14.5px; }
+  .card { background:var(--panel); border-radius:12px; padding:16px 18px; margin-bottom:14px; border-left:4px solid transparent; }
+  .sev-critical { border-color:#ff3b5c; }
+  .sev-high { border-color:#ff9f43; }
+  .sev-medium { border-color:#ffd166; }
+  .sev-low { border-color:#8d99ae; }
+  .card-head { display:flex; align-items:center; gap:10px; margin-bottom:10px; flex-wrap:wrap; }
+  .sev-badge { color:#0b0c14; font-weight:700; font-size:11px; padding:3px 9px; border-radius:5px; letter-spacing:1px; }
+  .rule-id { color:var(--mut); font-size:12px; font-family:ui-monospace,monospace; }
+  .title { font-weight:600; }
+  .k { color:var(--mut); font-size:11.5px; text-transform:uppercase; letter-spacing:1px; margin-right:8px; }
+  .card-body p { margin:5px 0; font-size:14.5px; }
+  code { background:#0b0c14; padding:3px 8px; border-radius:5px; font-size:12.5px; word-break:break-all; }
+  .sev-dot { display:inline-block; width:10px; height:10px; border-radius:50%; margin-right:8px; }
+  ol.check { padding-left:8px; list-style-position:inside; }
+  ol.check li { padding:6px 0; border-bottom:1px solid #22243a; font-size:14.5px; }
+  .empty { color:var(--mut); text-align:center; padding:40px; background:var(--panel); border-radius:12px; }
+  footer { margin-top:36px; color:var(--mut); font-size:12px; text-align:center; line-height:1.8; }
+  @media print { body { background:#fff; color:#111; } .panel,.card { background:#f5f5f7; border-color:#ddd; } code { background:#eee; } h2 .count, .meta, .tip { color:#555; } }
+</style></head><body>
+<div class="wrap">
+  <header>
+    <div class="brand">▲ SENTINEL-SCAN · TESSOX</div>
+    <h1>Automation Security Report</h1>
+    <p class="meta">Prepared by Tessox · Generated 19 Dec 2026 15:38 · 100% offline scan · secrets masked</p>
+    <span class="verdict">BLOCK</span>
+  </header>
+
+  <div class="panel top">
+    <svg viewBox="0 0 120 120" class="ring">
+      <circle cx="60" cy="60" r="52" stroke="#22243a" stroke-width="10" fill="none"/>
+      <circle cx="60" cy="60" r="52" stroke="#ffd166" stroke-width="10" fill="none"
+        stroke-dasharray="196 327" stroke-linecap="round" transform="rotate(-90 60 60)"/>
+      <text x="60" y="58" text-anchor="middle" class="ring-num">60</text>
+      <text x="60" y="80" text-anchor="middle" class="ring-grade">C</text>
+    </svg><p class="ring-label">Fix before shipping</p>
+    <div style="flex:1; min-width:280px">
+      <h2 style="margin:0 0 10px">Executive Summary</h2>
+      <ul class="summary-list">
+        <li><strong>2</strong> files scanned: file_assistant.py, chatbot.py</li>
+        <li><strong>1</strong> findings — <span style="color:var(--mut)">CRITICAL: 1 · HIGH: 0 · MEDIUM: 0 · LOW: 0</span></li>
+        <li>Most affected: file_assistant.py (1)</li>
+        <li><strong>Verdict: BLOCK — fix critical issues before production</strong></li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h2 style="margin:0 0 10px">Recommended Next Step</h2>
+    <p>Do not deploy. Critical secrets must be rotated and removed today — every hour they sit in code is exposure.</p>
+  </div>
+
+  <h2>Prioritized Fix Checklist</h2>
+  <p class="tip">Work top to bottom — highest risk first.</p>
+  <div class="panel"><ol class="check"><li><span class="sev-dot" style="background:#ff3b5c"></span>Google Gemini API key — <em>file_assistant.py</em></li></ol></div>
+
+  
+    <h2>Hardcoded Secrets &amp; Credentials <span class="count">1</span></h2>
+    <p class="tip">Credentials belong in environment variables or a secret manager — never in code or workflow JSON. Any key that touched a shared file should be rotated: assume it is compromised.</p>
+    <div class="card sev-critical" id="f0">
+      <div class="card-head">
+        <span class="sev-badge" style="background:#ff3b5c">CRITICAL</span>
+        <span class="rule-id">SS-016</span>
+        <span class="title">Google Gemini API key</span>
+      </div>
+      <div class="card-body">
+        <p><span class="k">Where</span> file_assistant.py · line 14</p>
+        <p><span class="k">Evidence</span> <code>&quot;api_…&quot;: &quot;AQ.A…********…&quot;,  # fake key: the scanner must flag this line</code></p>
+        <p><span class="k">Why it matters</span> Revoke the key in Google AI Studio; load it from an environment variable.</p>
+        <p><span class="k">Risk if ignored</span> Anyone with the file (repo, backup, shared folder) gets working access to your paid services. Bills, data, and account control are all exposed.</p>
+      </div>
+    </div>
+
+  <h2>Methodology</h2>
+  <div class="panel" style="font-size:14px; color:var(--mut)">
+    <p>Findings are produced by sentinel-scan, a static analysis scanner for n8n workflows and Python automation. It pattern-matches against known secret formats, webhook authentication states, injection primitives, and data-handling anti-patterns. All analysis ran locally — no file contents or code left this machine. Secrets shown in this report are masked; the full values were never recorded. Severity reflects worst-case impact; confidence ratings are available in the machine-readable JSON output.</p>
+  </div>
+
+  <footer>
+    sentinel-scan by Tessox — pre-production security for n8n workflows &amp; Python automation.<br>
+    Verdict: BLOCK — fix critical issues before production · Automation Security Score 60/100 (C)
+  </footer>
+</div>
+</body></html>
